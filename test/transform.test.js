@@ -86,6 +86,21 @@ test("skips syntax-highlighter / code-editor containers", () => {
   assert.equal(tokenized(body).length, 0);
 });
 
+test("skips real Prism language-* containers", () => {
+  const { body } = dom('<div class="language-js">$5</div>');
+  convertRoot(body, MID);
+  assert.equal(tokenized(body).length, 0);
+});
+
+test("does NOT skip when 'language-' is only a substring of an unrelated class", () => {
+  // Regression: Wikipedia's Vector skin puts classes like
+  // "vector-feature-language-in-header-enabled" on <html>/<body>; an unanchored
+  // [class*="language-"] selector would skip the entire page.
+  const { body } = dom('<div class="vector-feature-language-in-header-enabled"><p>$5</p></div>');
+  convertRoot(body, MID);
+  assert.equal(tokenized(body).length, 1);
+});
+
 // --- idempotency & double-convert guard --------------------------------
 test("running the walk twice produces identical DOM (idempotent)", () => {
   const { body } = dom("<p>Coffee $4.99, rent $1,600, salary $100,000</p>");

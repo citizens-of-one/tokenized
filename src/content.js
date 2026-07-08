@@ -34,9 +34,13 @@
     "kbd",
     "samp",
     '[contenteditable]:not([contenteditable="false"])',
-    // syntax-highlighter / code-editor containers
+    // syntax-highlighter / code-editor containers.
+    // Match `language-*` only as a real class TOKEN (Prism), never as a
+    // substring — otherwise wrapper classes like Wikipedia's
+    // "vector-feature-language-in-header-enabled" would skip the whole page.
     ".hljs",
-    '[class*="language-"]',
+    '[class^="language-"]',
+    '[class*=" language-"]',
     ".token",
     ".cm-editor",
     ".CodeMirror",
