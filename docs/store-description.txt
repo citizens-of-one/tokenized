@@ -1,0 +1,104 @@
+Tokenized is a Chrome extension that converts every price on any website into its value in AI tokens. See the entire internet priced in the unit of the AI economy.
+
+Every dollar, euro, and pound amount on every page you visit gets quietly rewritten into the number of large language model (LLM) tokens that money could buy. A $4.99 coffee becomes 3.33 million tokens. A $74 subscription becomes 49.3 million. A $1,600 rent check tips over a billion. Same money, different unit — and suddenly the number means something completely different.
+
+We price everything in dollars out of habit. Tokenized swaps in the unit of the moment: the token, the thing the entire AI economy is metered, sold, and burned in. Once you see a menu, a shopping cart, or a paycheck denominated in tokens, it is hard to unsee.
+
+It is a statement piece. It is also genuinely fun to browse the web with.
+
+
+WHAT IT DOES
+
+Tokenized scans the text of the page you are on, finds monetary amounts, and rewrites each one in place as its token equivalent. It handles the messy reality of how prices actually appear on the web:
+
+- Plain amounts: $20, $4.99, $1,234.56
+- Abbreviated and spelled-out magnitudes: $5K, $4.2M, $1.2B, "$3 million"
+- Ranges: $1,000–$5,000 becomes two token figures
+- Negatives and accounting parentheses: -$5, ($20)
+- Split-up store prices, including Amazon's price widgets and Amazon Brand Store tiles, where the dollar sign and the digits live in separate pieces of the page
+
+It updates live as you scroll and as pages load more content, so infinite-scroll feeds and lazy-loaded product grids convert too.
+
+
+PRICED IN WHATEVER CURRENCY YOU LAND ON
+
+The web is not just dollars. Tokenized recognizes roughly two dozen of the world's most common currencies and converts them all to their token value:
+
+- Symbols: $ £ € ¥ ₹ ₩ ₽ ₪ ₺ ฿ and ¢
+- Dollar variants: US$, CA$, A$, NZ$, HK$, MX$, R$ and more
+- Written-out and suffixed currencies: 19,99 €, 50 000 kr, 100 GBP, zł, Kč, лв
+- European number formats, including comma decimals and space-grouped thousands (1.234,56 € and 1 234,56 € both read correctly)
+
+Foreign amounts are first converted to their US-dollar value using a built-in exchange-rate table, then priced in tokens. The rates are approximate and bundled with the extension rather than pulled live — currencies rarely move enough to change a token figure in a way you would notice, and keeping everything local means the extension never has to phone home. The rate table is refreshed with new releases, and the settings panel shows you the date the rates are current as of.
+
+
+THE PEG: YOU CONTROL THE EXCHANGE RATE
+
+"How many tokens is a dollar worth" depends entirely on which model you are buying. Tokenized lets you set the peg from the popup:
+
+- Frontier — priced like a top-tier model ($15 per million tokens)
+- Standard — a sensible middle rate and the default ($1.50 per million tokens)
+- Budget — priced like a small, cheap model ($0.25 per million tokens)
+- Custom — type your own dollars-per-million-tokens and the whole web reprices instantly
+
+At the default Standard peg, one dollar is about 666,667 tokens. Slide to Budget and that same dollar balloons to four million tokens. Slide to Frontier and it shrinks to about 67,000. Watching a price swing by two orders of magnitude just because you changed which model you imagined buying is, frankly, the entire point.
+
+
+HOVER TO SEE THE REAL PRICE
+
+Every converted amount keeps its original underneath. Hover over any token figure and the real price appears as a tooltip, so you are never actually lost. Turn the extension off in the popup and every page snaps back to normal money instantly. Nothing about the underlying page is permanently changed.
+
+
+IT WATCHES NOTHING. IT SENDS NOTHING.
+
+Tokenized is built to be trustworthy by construction, not by promise:
+
+- No data collection. It does not track you, profile you, or record what you browse.
+- No network requests. There is no server, no analytics, no telemetry, no account. The exchange-rate table ships inside the extension.
+- No remote code. Everything that runs is in the package you install.
+- The only thing it stores is your own settings (your chosen peg and toggles), synced by your browser so they follow you between devices.
+
+Because there is no backend, there is nothing to leak.
+
+
+CAREFUL BY DESIGN
+
+Tokenized is deliberately conservative about what it touches:
+
+- It never alters what you are typing. Text fields, search boxes, text areas, and editable content are left completely alone.
+- It skips code. Anything inside code, preformatted, or terminal-style blocks, and syntax-highlighted editors, is ignored, so it will not mangle a tutorial or a code sample.
+- It rewrites text only. It never rewrites the actual value in a form, a checkout total the site submits, or anything the page sends back to a server. What you see changes; what the site processes does not.
+
+If a number ever gets converted that should not have been, hovering reveals the original and a single toggle turns everything off.
+
+
+WHERE IT WORKS
+
+Everywhere. News sites, shopping carts, SaaS pricing pages, marketplaces, social feeds, spreadsheets rendered as web pages, your bank's balance summary. If a price is written in the text of a page, Tokenized will find it and reprice it.
+
+
+OPEN SOURCE AND FORKABLE
+
+Tokenized is a zero-build extension: plain, readable code with no bundler and no framework. It is meant to be forked, audited, and remixed. Want to peg prices to something other than tokens? Add a currency? Change the label? The whole thing is small enough to read in one sitting and modify in an afternoon.
+
+
+A HONEST NOTE ON THE NUMBERS
+
+These figures are for perspective and provocation, not accounting. Exchange rates are approximate and token prices are a moving target across an industry that reprices constantly. Tokenized is a lens for seeing familiar numbers in an unfamiliar unit — treat the token counts as a way to feel a price, not as financial or purchasing advice.
+
+
+FREQUENTLY ASKED
+
+Does it change the prices I actually pay?
+No. It only rewrites the displayed text. Your cart total, your checkout, and everything the website actually processes are untouched.
+
+Will it slow down my browsing?
+No. It works on the text already on the page and does no network calls, so there is nothing to wait on.
+
+Can I turn it off for a bit?
+Yes. One toggle in the popup switches everything back to normal money and back again.
+
+Why tokens?
+Because that is the unit the AI era is actually denominated in. Dollars are the habit; tokens are the reality being built underneath. Tokenized just makes the swap visible.
+
+Install it, pick your peg, and go look at anything with a price on it.

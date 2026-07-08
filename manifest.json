@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
-  "name": "Tokenized",
+  "name": "Tokenized — Every Price in AI Tokens",
   "version": "0.2.0",
-  "description": "Rewrites every currency amount on the web into its equivalent in AI tokens. See the whole internet priced in tokens.",
+  "description": "Convert every price on any website into AI tokens. Tokenized reprices dollars, euros & 25+ currencies as LLM token costs.",
   "permissions": ["storage"],
   "action": {
     "default_popup": "src/popup/popup.html",
