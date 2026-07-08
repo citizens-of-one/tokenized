@@ -61,7 +61,7 @@
   const HAS_CURRENCY_HINT = new RegExp(
     "[" + escapeClass(SYMBOLS) + "]" +
       "|(?<![A-Za-z])(?:" + ISO_CODES.join("|") + ")(?![A-Za-z])" +
-      "|\\d ?(?:kr|zł|Kč|лв)"
+      "|\\d[ \\u00a0\\u202f]?(?:kr|zł|Kč|лв)"
   );
 
   function escapeClass(s) {
@@ -75,6 +75,7 @@
   const PSYM = "[" + escapeClass("£€¥₹₩₽₪₺฿") + "]";
   const ISOALT = ISO_CODES.join("|");
   const SUFTOK = "[€¢]|kr|zł|Kč|лв";
+  const SEP = "[ \\u00a0\\u202f]"; // amount↔marker gap: ASCII space, NBSP, or narrow-NBSP
 
   // Master matcher. Left boundary + sign-guard also excludes currency symbols so
   // a '-' after a complete amount (e.g. "5 €-10 €") reads as a range separator.
@@ -91,13 +92,13 @@
         "(" + PSYM + ")(" + NUM + ")" + LMAG + WMAG +
       "|" +
         // C: ISO prefix        12 code  13 num  14 lmag  15 wmag
-        "(" + ISOALT + ")\\ ?(" + NUM + ")" + LMAG + WMAG + "(?![A-Za-z])" +
+        "(" + ISOALT + ")" + SEP + "?(" + NUM + ")" + LMAG + WMAG + "(?![A-Za-z])" +
       "|" +
         // D: symbol/token suffix  16 num  17 lmag  18 wmag  19 marker
-        "(" + NUM + ")" + LMAG + WMAG + "\\ ?(" + SUFTOK + ")" +
+        "(" + NUM + ")" + LMAG + WMAG + SEP + "?(" + SUFTOK + ")" +
       "|" +
         // E: ISO suffix        20 num  21 lmag  22 wmag  23 code
-        "(" + NUM + ")" + LMAG + WMAG + "\\ (" + ISOALT + ")(?![A-Za-z])" +
+        "(" + NUM + ")" + LMAG + WMAG + SEP + "(" + ISOALT + ")(?![A-Za-z])" +
       ")" +
       "(\\))?", // 24 close paren
     "gi"
@@ -170,6 +171,14 @@
 
       const desc = BRANCHES.find((b) => m[b.num] !== undefined);
       if (!desc) continue;
+
+      // Suffix forms: if the number is a trailing fragment of an ASCII/space-
+      // grouped number ("50 000 kr" → don't convert just "000 kr"), skip it.
+      // NBSP-grouped numbers stay a single token, so they aren't caught here.
+      if (desc.kind === "suffix" || desc.kind === "isoSuf") {
+        if (/\d[ \u00a0\u202f]$/.test(text.slice(Math.max(0, m.index - 2), m.index))) continue;
+      }
+
       const numericRaw = m[desc.num];
       const letterRaw = m[desc.lmag];
       const wordRaw = m[desc.wmag];

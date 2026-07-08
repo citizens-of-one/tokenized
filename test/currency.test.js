@@ -57,6 +57,22 @@ test("suffix symbols and tokens", () => {
   assert.equal(one("20 лв").currency, "BGN");
 });
 
+// --- NBSP between amount and suffix marker (real EU pages) ------------
+test("NBSP / narrow-NBSP separates amount from a suffix marker", () => {
+  assert.equal(one("4,99 €").value, 4.99); // NBSP before €
+  assert.equal(one("4,99 €").value, 4.99); // narrow NBSP before €
+  assert.equal(one("50 000 kr").currency, "SEK"); // NBSP grouping + NBSP before kr
+  assert.equal(one("50 000 kr").value, 50000);
+  assert.equal(one("100 GBP").value, 100); // NBSP before ISO code
+});
+
+test("ASCII-space-grouped number is not mis-sliced into a suffix fragment", () => {
+  // Documented §4.2 limitation: plain ASCII space is NOT a grouping separator.
+  // "50 000 kr" must NOT convert to just "000 kr" (0 tokens) — skip it entirely.
+  assert.equal(parseCurrency("50 000 kr").length, 0);
+  assert.equal(parseCurrency("1 500 SEK").length, 0);
+});
+
 // --- ISO codes (gated) ------------------------------------------------
 test("ISO codes both sides", () => {
   assert.deepEqual([one("50 GBP").currency, one("50 GBP").value], ["GBP", 50]);
