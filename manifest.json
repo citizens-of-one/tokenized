@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "Tokenized",
-  "version": "0.1.0",
-  "description": "Rewrites every dollar amount on the web into its equivalent in AI tokens. See the whole internet priced in tokens.",
+  "version": "0.2.0",
+  "description": "Rewrites every currency amount on the web into its equivalent in AI tokens. See the whole internet priced in tokens.",
   "permissions": ["storage"],
   "action": {
     "default_popup": "src/popup/popup.html",

@@ -18,6 +18,7 @@
     presets: Array.from(document.querySelectorAll('input[name="preset"]')),
     citeRate: document.getElementById("citeRate"),
     citePeg: document.getElementById("citePeg"),
+    citeFx: document.getElementById("citeFx"),
   };
 
   let settings = { ...DEFAULTS };
@@ -55,6 +56,7 @@
     } else {
       el.citePeg.textContent = "$1 ≈ — tokens";
     }
+    el.citeFx.textContent = `Non-USD converted at approximate rates · as of ${Convert.FX_AS_OF}`;
   }
 
   // Debounced, validated commit — never per keystroke (storage.sync quotas).

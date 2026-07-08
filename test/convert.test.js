@@ -137,17 +137,22 @@ test("USD spellings are treated as $", () => {
   assert.equal(one("$5 USD").value, 5);
 });
 
-test("non-USD currency prefixes are rejected", () => {
-  assert.equal(parseDollars("CA$5").length, 0);
-  assert.equal(parseDollars("A$5").length, 0);
-  assert.equal(parseDollars("NZ$5").length, 0);
+// Rewritten for currency expansion (v3 spec §7): these previously asserted
+// "non-USD → no match"; the feature reverses that.
+test("dollar-family variants resolve to their currency", () => {
+  assert.equal(one("CA$5").currency, "CAD");
+  assert.equal(one("A$5").currency, "AUD");
+  assert.equal(one("NZ$5").currency, "NZD");
+  assert.equal(one("US$5").currency, "USD");
+  assert.equal(one("CA$5").value, 5);
 });
 
-test("non-dollar currency symbols are ignored", () => {
-  assert.equal(parseDollars("€5").length, 0);
-  assert.equal(parseDollars("£5").length, 0);
-  assert.equal(parseDollars("¥5").length, 0);
+test("non-dollar currency symbols convert to their currency", () => {
+  assert.equal(one("€5").currency, "EUR");
+  assert.equal(one("£5").currency, "GBP");
+  assert.equal(one("¥5").currency, "JPY");
   assert.equal(parseDollars("no money here").length, 0);
+  assert.equal(parseDollars("€5")[0].value, 5);
 });
 
 // parseDollars — trailing unit noise not absorbed ----------------------

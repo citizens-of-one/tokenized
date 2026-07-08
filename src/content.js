@@ -59,7 +59,7 @@
 
   // --- pure transform (browser + test) ---------------------------------
 
-  /** Collect visible text nodes under `root` that contain a `$` and aren't skipped. */
+  /** Collect visible text nodes under `root` that contain a currency marker and aren't skipped. */
   function collectTargets(root) {
     const doc = docOf(root);
     const walker = doc.createTreeWalker(root, SHOW_TEXT);
@@ -67,7 +67,7 @@
     let node;
     while ((node = walker.nextNode())) {
       const v = node.nodeValue;
-      if (!v || v.indexOf("$") === -1) continue;
+      if (!v || !Convert.HAS_CURRENCY_HINT.test(v)) continue;
       const parent = node.parentElement || node.parentNode;
       if (!parent || (parent.closest && parent.closest(SKIP_SELECTOR))) continue;
       targets.push(node);
@@ -88,8 +88,9 @@
       if (m.start > last) frag.appendChild(doc.createTextNode(text.slice(last, m.start)));
       const span = doc.createElement("span");
       span.className = "tokenized";
-      span.setAttribute("data-usd-raw", m.raw); // original text — hover-restore + re-peg
-      span.setAttribute("data-usd-value", String(m.value));
+      span.setAttribute("data-raw", m.raw); // original text — hover-restore + re-peg
+      span.setAttribute("data-currency", m.currency || "USD");
+      span.setAttribute("data-amount", String(m.value)); // source-currency amount
       span.setAttribute("title", m.raw); // hover reveals the original
       span.textContent = Convert.formatToken(m, settings); // never innerHTML
       frag.appendChild(span);
@@ -129,8 +130,9 @@
 
       const span = doc.createElement("span");
       span.className = "tokenized";
-      span.setAttribute("data-usd-raw", m.raw);
-      span.setAttribute("data-usd-value", String(m.value));
+      span.setAttribute("data-raw", m.raw);
+      span.setAttribute("data-currency", m.currency || "USD");
+      span.setAttribute("data-amount", String(m.value));
       span.setAttribute("title", m.raw);
       span.textContent = Convert.formatToken(m, settings);
       while (vis.firstChild) vis.removeChild(vis.firstChild);
@@ -152,10 +154,10 @@
     return converted;
   }
 
-  /** Re-render existing spans in place from data-usd-raw (peg / abbreviation change). */
+  /** Re-render existing spans in place from data-raw (peg / abbreviation change). */
   function rePeg(root, settings) {
     for (const span of root.querySelectorAll(".tokenized")) {
-      const raw = span.getAttribute("data-usd-raw");
+      const raw = span.getAttribute("data-raw");
       if (raw == null) continue;
       const m = Convert.parseDollars(raw)[0];
       if (m) span.textContent = Convert.formatToken(m, settings);
@@ -166,7 +168,7 @@
   function unwrapAll(root) {
     const doc = docOf(root);
     for (const span of root.querySelectorAll(".tokenized")) {
-      const raw = span.getAttribute("data-usd-raw");
+      const raw = span.getAttribute("data-raw");
       const textNode = doc.createTextNode(raw != null ? raw : span.textContent);
       span.parentNode.replaceChild(textNode, span);
     }

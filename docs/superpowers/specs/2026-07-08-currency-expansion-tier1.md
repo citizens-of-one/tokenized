@@ -124,12 +124,12 @@ Refreshed per release. FX drift is invisible at token scale — **but symbol col
 
 - **`convert.js`** — generalize the master regex (prefix symbols, longest-first `$`-variants, suffix symbols, gated ISO codes); **replace the `$`-only guard** (`text.indexOf("$") === -1`) with the `HAS_CURRENCY_HINT` pre-check defined below; **replace the value math** (`parseFloat(numericRaw.replace(/,/g,""))`) with `resolve()`; add `FX_TO_USD`/`FX_AS_OF`/`SEP_CONVENTION`/`ISO_EXCLUDE`/`amountToTokens`; keep `parseDollars` alias, `dollarsToTokens`, `abbreviate`.
 
-  **`HAS_CURRENCY_HINT` — concretely defined (pass-2 blocker).** A single precompiled regex; `.test(text)` gates a node the way `indexOf("$")` did, but for every supported currency. It is `symbols ∪ ¢ ∪ word-boundaried FX-table ISO codes (minus ISO_EXCLUDE)`:
+  **`HAS_CURRENCY_HINT` — concretely defined (pass-2 blocker).** A single precompiled regex; `.test(text)` gates a node the way `indexOf("$")` did, but for every supported currency. It is `symbols ∪ ¢ ∪ word-boundaried FX-table ISO codes (minus ISO_EXCLUDE) ∪ digit-anchored suffix tokens`. The suffix-token clause is required because `kr`/`zł`/`Kč`/`лв` are neither a symbol nor an ISO code — without it, `5 kr` gates out (found during the build):
   ```js
   const SYMBOLS = "$£€¥₹₩₽₪₺฿¢";                     // includes ¢ (else "50¢" is dropped)
   const HINT_CODES = Object.keys(FX_TO_USD).filter(c => !ISO_EXCLUDE.has(c)); // ~24 specific 3-letter strings
   const HAS_CURRENCY_HINT = new RegExp(
-    `[${escaped(SYMBOLS)}]|(?<![A-Za-z])(?:${HINT_CODES.join("|")})(?![A-Za-z])`
+    `[${escaped(SYMBOLS)}]|(?<![A-Za-z])(?:${HINT_CODES.join("|")})(?![A-Za-z])|\\d ?(?:kr|zł|Kč|лв)`
   );
   ```
   This **catches ISO-only text** (`"Salary: 50000 GBP"` → `GBP` matches → node parsed) — the case a symbol-only gate would silently drop and re-create the no-op. It does **not** match arbitrary uppercase triples: it fires only on the ~24 exact codes (bounded), so it is not "any `[A-Z]{3}`". **Perf:** one anchored alternation test per text node — a small constant factor over `indexOf` (linear scan, no backtracking hazard: fixed-string alternation, no nested quantifiers). A gate false-positive (e.g. prose containing "USD") only costs one parser run that finds no number-adjacent match — never a wrong conversion. This same constant is used by the `content.js` walk.

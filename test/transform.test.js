@@ -27,18 +27,18 @@ test("converts a dollar amount into a .tokenized span", () => {
   assert.equal(spans.length, 1);
   const span = spans[0];
   assert.equal(span.textContent, "3.33M tokens");
-  assert.equal(span.getAttribute("data-usd-raw"), "$4.99");
+  assert.equal(span.getAttribute("data-raw"), "$4.99");
   assert.equal(span.getAttribute("title"), "$4.99");
   assert.equal(span.children.length, 0, "textContent, never innerHTML — no child elements");
   assert.equal(body.querySelector("p").textContent, "Coffee 3.33M tokens today");
 });
 
-test("span carries data-usd-raw and data-usd-value", () => {
+test("span carries data-raw and data-amount", () => {
   const { body } = dom("<p>$1,600</p>");
   convertRoot(body, MID);
   const span = tokenized(body)[0];
-  assert.equal(span.getAttribute("data-usd-raw"), "$1,600");
-  assert.equal(span.getAttribute("data-usd-value"), "1600");
+  assert.equal(span.getAttribute("data-raw"), "$1,600");
+  assert.equal(span.getAttribute("data-amount"), "1600");
 });
 
 test("multiple amounts and ranges each become their own span", () => {
@@ -46,9 +46,34 @@ test("multiple amounts and ranges each become their own span", () => {
   convertRoot(body, MID);
   const spans = tokenized(body);
   assert.deepEqual(
-    spans.map((s) => s.getAttribute("data-usd-value")),
+    spans.map((s) => s.getAttribute("data-amount")),
     ["1000", "5000", "20"]
   );
+});
+
+// --- non-USD currencies (the walk gate must not drop them) -------------
+test("converts non-USD amounts in the walk", () => {
+  const { body } = dom("<p>A latte is £4.99 or 19,99 € or 50 GBP</p>");
+  convertRoot(body, MID);
+  const spans = tokenized(body);
+  assert.equal(spans.length, 3);
+  assert.deepEqual(spans.map((s) => s.getAttribute("data-currency")), ["GBP", "EUR", "GBP"]);
+  assert.deepEqual(spans.map((s) => s.getAttribute("data-raw")), ["£4.99", "19,99 €", "50 GBP"]);
+});
+
+test("Amazon .a-price converts a £-denominated offscreen", () => {
+  const { body } = dom(
+    '<span class="a-price"><span class="a-offscreen">£4.99</span>' +
+      '<span aria-hidden="true"><span class="a-price-symbol">£</span>' +
+      '<span class="a-price-whole">4<span class="a-price-decimal">.</span></span>' +
+      '<span class="a-price-fraction">99</span></span></span>'
+  );
+  convertRoot(body, MID);
+  const span = body.querySelector('.a-price [aria-hidden="true"] .tokenized');
+  assert.ok(span, "£ visible price should convert");
+  assert.equal(span.getAttribute("data-currency"), "GBP");
+  assert.equal(span.getAttribute("data-raw"), "£4.99");
+  assert.equal(body.querySelector(".a-offscreen").textContent, "£4.99");
 });
 
 // --- skip rules --------------------------------------------------------
@@ -113,7 +138,7 @@ test("running the walk twice produces identical DOM (idempotent)", () => {
 
 test("never reprocesses an existing .tokenized span", () => {
   const { body } = dom(
-    '<p><span class="tokenized" data-usd-raw="$5" data-usd-value="5" title="$5">X tokens</span> and $6</p>'
+    '<p><span class="tokenized" data-raw="$5" data-amount="5" title="$5">X tokens</span> and $6</p>'
   );
   convertRoot(body, MID);
   const spans = tokenized(body);
@@ -138,7 +163,7 @@ test("unwrap round-trips ranges, signs and parens", () => {
   assert.equal(body.querySelector("p").textContent, original);
 });
 
-test("rePeg re-renders existing spans from data-usd-raw without re-walking", () => {
+test("rePeg re-renders existing spans from data-raw without re-walking", () => {
   const { body } = dom("<p>$1</p>");
   convertRoot(body, MID);
   assert.equal(tokenized(body)[0].textContent, "667K tokens");
@@ -163,7 +188,7 @@ test("Amazon .a-price: renders tokens into the visible price via .a-offscreen", 
   const span = vis.querySelector(".tokenized");
   assert.ok(span, "visible price should contain a .tokenized span");
   assert.equal(span.textContent, "13.3M tokens");
-  assert.equal(span.getAttribute("data-usd-raw"), "$19.99");
+  assert.equal(span.getAttribute("data-raw"), "$19.99");
   assert.equal(span.getAttribute("title"), "$19.99");
 });
 
@@ -196,7 +221,7 @@ test("Amazon .a-price: falls back to visible fragments when .a-offscreen is empt
   const span = body.querySelector('.a-price [aria-hidden="true"] .tokenized');
   assert.ok(span, "visible price should convert even with an empty .a-offscreen");
   assert.equal(span.textContent, "4.79M tokens");
-  assert.equal(span.getAttribute("data-usd-raw"), "$7.19");
+  assert.equal(span.getAttribute("data-raw"), "$7.19");
 });
 
 test("Amazon .a-price: converts a whole-dollar widget with no .a-offscreen", () => {
@@ -207,7 +232,7 @@ test("Amazon .a-price: converts a whole-dollar widget with no .a-offscreen", () 
   convertRoot(body, MID);
   const span = body.querySelector('.a-price .tokenized');
   assert.ok(span);
-  assert.equal(span.getAttribute("data-usd-raw"), "$7");
+  assert.equal(span.getAttribute("data-raw"), "$7");
 });
 
 test("Amazon .a-price: unwrapAll restores the visible dollar amount", () => {
