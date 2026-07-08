@@ -142,6 +142,45 @@
     return converted;
   }
 
+  /**
+   * Amazon Brand Store ("stores/…") tiles render prices with a CSS-module
+   * "Price" component: sibling spans `Price__currency` / `Price__whole` /
+   * `Price__decimalSeparator` / `Price__fractional`, and NO `.a-offscreen`
+   * copy. The text-node walk sees a lone "$" and a lone "74" (never adjacent
+   * in one node), and the `.a-price` adapter doesn't match — so we read the
+   * wrapper's concatenated `textContent` ("$74.00") and render tokens there.
+   * The hashed suffix (`__QSapR`) is build-specific; the `Price__currency`
+   * base is the stable hook.
+   */
+  function convertSplitPrices(root, settings) {
+    if (!root.querySelectorAll) return 0;
+    const doc = docOf(root);
+    let converted = 0;
+    const currencyEls = [];
+    if (root.matches && root.matches('[class*="Price__currency"]')) currencyEls.push(root);
+    for (const el of root.querySelectorAll('[class*="Price__currency"]')) currencyEls.push(el);
+
+    for (const cur of currencyEls) {
+      const wrapper = cur.parentElement;
+      if (!wrapper || wrapper.querySelector(".tokenized")) continue; // gone or already done
+      if (wrapper.closest && wrapper.closest(SKIP_SELECTOR)) continue;
+      const m = Convert.parseDollars(wrapper.textContent)[0];
+      if (!m) continue;
+
+      const span = doc.createElement("span");
+      span.className = "tokenized";
+      span.setAttribute("data-raw", m.raw);
+      span.setAttribute("data-currency", m.currency || "USD");
+      span.setAttribute("data-amount", String(m.value));
+      span.setAttribute("title", m.raw);
+      span.textContent = Convert.formatToken(m, settings);
+      while (wrapper.firstChild) wrapper.removeChild(wrapper.firstChild);
+      wrapper.appendChild(span);
+      converted++;
+    }
+    return converted;
+  }
+
   /** Walk `root`, converting every eligible dollar amount. Returns count converted. */
   function convertRoot(root, settings) {
     if (!root) return 0;
@@ -151,6 +190,7 @@
       if (convertTextNode(node, settings, doc)) converted++;
     }
     converted += convertAmazonPrices(root, settings);
+    converted += convertSplitPrices(root, settings);
     return converted;
   }
 
@@ -174,7 +214,7 @@
     }
   }
 
-  const api = { convertRoot, convertTextNode, convertAmazonPrices, rePeg, unwrapAll, collectTargets, SKIP_SELECTOR };
+  const api = { convertRoot, convertTextNode, convertAmazonPrices, convertSplitPrices, rePeg, unwrapAll, collectTargets, SKIP_SELECTOR };
 
   if (inNode) {
     module.exports = api;

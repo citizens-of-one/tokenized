@@ -243,6 +243,46 @@ test("Amazon .a-price: unwrapAll restores the visible dollar amount", () => {
   assert.equal(body.querySelector('.a-price [aria-hidden="true"]').textContent, "$19.99");
 });
 
+// --- Amazon Brand Store "Price__" split-node component -----------------
+// Storefront tiles split the price into sibling spans (currency / whole /
+// decimal / fraction) with hashed CSS-module classes and NO .a-offscreen
+// copy, so neither the text-node walk nor the .a-price adapter catches them.
+const STORE_PRICE =
+  '<div class="tile"><span>' +
+  '<span class="Price__currency__QSapR">$</span>' +
+  '<span class="Price__whole__mQGs5">74</span>' +
+  '<span class="Price__decimalSeparator__vydon">.</span>' +
+  '<span class="Price__fractional__wJiJp">00</span>' +
+  "</span></div>";
+
+test("Amazon storefront split price (Price__ component) converts", () => {
+  const { body } = dom(STORE_PRICE);
+  convertRoot(body, MID);
+  const span = body.querySelector(".tokenized");
+  assert.ok(span, "split-node storefront price should convert");
+  assert.equal(span.getAttribute("data-raw"), "$74.00");
+  assert.equal(span.getAttribute("data-currency"), "USD");
+  assert.equal(span.textContent, "49.3M tokens");
+  assert.equal(body.querySelector('[class*="Price__currency"]'), null, "original currency fragment removed");
+});
+
+test("Amazon storefront split price: idempotent", () => {
+  const { body } = dom(STORE_PRICE);
+  convertRoot(body, MID);
+  const once = body.innerHTML;
+  convertRoot(body, MID);
+  assert.equal(body.innerHTML, once);
+  assert.equal(body.querySelectorAll(".tokenized").length, 1);
+});
+
+test("split-price adapter is scoped: a bare lone-$ split is left alone", () => {
+  // No Price__ hook → not our split widget → must not be touched (avoids
+  // false positives on generic "$" + number sibling spans).
+  const { body } = dom("<span><span>$</span><span>5</span></span>");
+  convertRoot(body, MID);
+  assert.equal(body.querySelectorAll(".tokenized").length, 0);
+});
+
 // --- exported skip selector sanity ------------------------------------
 test("SKIP_SELECTOR covers the guardrail elements", () => {
   for (const sel of ["code", "pre", "textarea", "input", "[contenteditable]", ".tokenized", ".hljs"]) {
