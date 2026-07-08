@@ -6,3 +6,6 @@ dist/
 .DS_Store
 .worktrees/
 *.zip
+
+# local browser-automation artifacts
+.playwright-mcp/
