@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Tokenized</title>
+    <link rel="stylesheet" href="popup.css" />
+  </head>
+  <body>
+    <header class="head">
+      <h1 class="wordmark">Tokenized</h1>
+      <label class="master" title="Turn conversion on or off">
+        <input type="checkbox" id="enabled" />
+        <span class="switch" aria-hidden="true"></span>
+      </label>
+    </header>
+
+    <p class="tagline">The whole internet, priced in AI tokens.</p>
+
+    <section class="controls" id="controls">
+      <fieldset class="group">
+        <legend>Rate</legend>
+        <label class="row"><input type="radio" name="preset" value="frontier" /> Frontier <span class="muted">$15 / 1M</span></label>
+        <label class="row"><input type="radio" name="preset" value="mid" /> Mid-market <span class="muted">$1.50 / 1M</span></label>
+        <label class="row"><input type="radio" name="preset" value="budget" /> Budget <span class="muted">$0.25 / 1M</span></label>
+        <label class="row"><input type="radio" name="preset" value="custom" /> Custom
+          <span class="custom-wrap">$<input type="number" id="custom" min="0" step="0.01" inputmode="decimal" /> / 1M</span>
+        </label>
+      </fieldset>
+
+      <label class="row toggle-row">
+        <input type="checkbox" id="abbreviate" />
+        Abbreviate big numbers <span class="muted">13.3M vs 13,333,333</span>
+      </label>
+    </section>
+
+    <footer class="cite" id="cite">
+      <span class="cite-rate" id="citeRate"></span>
+      <span class="cite-peg" id="citePeg"></span>
+    </footer>
+
+    <script src="../convert.js"></script>
+    <script src="popup.js"></script>
+  </body>
+</html>
