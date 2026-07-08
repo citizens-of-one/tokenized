@@ -1,0 +1,25 @@
+/*
+ * Tokenized — converted-amount styling.
+ *
+ * Deliberately light-touch: inherit the surrounding text so we don't break
+ * layout, but carry a faint underline as the "this was a dollar amount" tell,
+ * and reveal the original on hover (the safety valve for regex false positives).
+ */
+.tokenized {
+  /* inherit color/size/weight from surrounding text — don't fight the page */
+  color: inherit;
+  font: inherit;
+  /* the tell: a dotted underline that hints "hover me" without shouting */
+  text-decoration: underline dotted currentColor;
+  text-underline-offset: 0.15em;
+  text-decoration-thickness: from-font;
+  cursor: help;
+  /* long token strings must wrap, never force horizontal overflow */
+  white-space: normal;
+  overflow-wrap: anywhere;
+  word-break: normal;
+}
+
+.tokenized:hover {
+  text-decoration-style: solid;
+}
