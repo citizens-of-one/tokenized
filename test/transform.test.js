@@ -147,6 +147,77 @@ test("rePeg re-renders existing spans from data-usd-raw without re-walking", () 
   assert.equal(tokenized(body).length, 1, "re-peg mutates in place, adds no spans");
 });
 
+// --- Amazon .a-price adapter (split-node price widget) ------------------
+const AMZ =
+  '<span class="a-price">' +
+  '<span class="a-offscreen">$19.99</span>' +
+  '<span aria-hidden="true"><span class="a-price-symbol">$</span>' +
+  '<span class="a-price-whole">19<span class="a-price-decimal">.</span></span>' +
+  '<span class="a-price-fraction">99</span></span>' +
+  '</span>';
+
+test("Amazon .a-price: renders tokens into the visible price via .a-offscreen", () => {
+  const { body } = dom(AMZ);
+  convertRoot(body, MID);
+  const vis = body.querySelector('.a-price [aria-hidden="true"]');
+  const span = vis.querySelector(".tokenized");
+  assert.ok(span, "visible price should contain a .tokenized span");
+  assert.equal(span.textContent, "13.3M tokens");
+  assert.equal(span.getAttribute("data-usd-raw"), "$19.99");
+  assert.equal(span.getAttribute("title"), "$19.99");
+});
+
+test("Amazon .a-price: preserves the real amount in .a-offscreen (accessibility)", () => {
+  const { body } = dom(AMZ);
+  convertRoot(body, MID);
+  assert.equal(body.querySelector(".a-offscreen").textContent, "$19.99");
+  assert.equal(body.querySelectorAll(".a-price .tokenized").length, 1, "offscreen copy is not also converted");
+});
+
+test("Amazon .a-price: idempotent across repeated walks", () => {
+  const { body } = dom(AMZ);
+  convertRoot(body, MID);
+  const once = body.innerHTML;
+  convertRoot(body, MID);
+  assert.equal(body.innerHTML, once);
+  assert.equal(body.querySelectorAll(".tokenized").length, 1);
+});
+
+test("Amazon .a-price: falls back to visible fragments when .a-offscreen is empty", () => {
+  // Real Amazon variant: some .a-price widgets ship an EMPTY .a-offscreen and
+  // carry the amount only in the visible symbol/whole/fraction fragments.
+  const { body } = dom(
+    '<span class="a-price"><span class="a-offscreen"></span>' +
+      '<span aria-hidden="true"><span class="a-price-symbol">$</span>' +
+      '<span class="a-price-whole">7<span class="a-price-decimal">.</span></span>' +
+      '<span class="a-price-fraction">19</span></span></span>'
+  );
+  convertRoot(body, MID);
+  const span = body.querySelector('.a-price [aria-hidden="true"] .tokenized');
+  assert.ok(span, "visible price should convert even with an empty .a-offscreen");
+  assert.equal(span.textContent, "4.79M tokens");
+  assert.equal(span.getAttribute("data-usd-raw"), "$7.19");
+});
+
+test("Amazon .a-price: converts a whole-dollar widget with no .a-offscreen", () => {
+  const { body } = dom(
+    '<span class="a-price"><span aria-hidden="true">' +
+      '<span class="a-price-symbol">$</span><span class="a-price-whole">7</span></span></span>'
+  );
+  convertRoot(body, MID);
+  const span = body.querySelector('.a-price .tokenized');
+  assert.ok(span);
+  assert.equal(span.getAttribute("data-usd-raw"), "$7");
+});
+
+test("Amazon .a-price: unwrapAll restores the visible dollar amount", () => {
+  const { body } = dom(AMZ);
+  convertRoot(body, MID);
+  unwrapAll(body);
+  assert.equal(body.querySelectorAll(".tokenized").length, 0);
+  assert.equal(body.querySelector('.a-price [aria-hidden="true"]').textContent, "$19.99");
+});
+
 // --- exported skip selector sanity ------------------------------------
 test("SKIP_SELECTOR covers the guardrail elements", () => {
   for (const sel of ["code", "pre", "textarea", "input", "[contenteditable]", ".tokenized", ".hljs"]) {

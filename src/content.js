@@ -46,6 +46,9 @@
     ".CodeMirror",
     ".monaco-editor",
     ".ace_editor",
+    // Amazon's screen-reader price copy — the .a-price adapter owns this widget
+    // and keeps the real dollar amount here for accessibility.
+    ".a-offscreen",
     // our own output — the double-convert guard
     ".tokenized",
   ].join(",");
@@ -97,6 +100,46 @@
     return true;
   }
 
+  /**
+   * Amazon renders its primary price in a `.a-price` widget: the human-visible
+   * amount is fragmented across `.a-price-whole` + `.a-price-fraction` sibling
+   * nodes (so the text-node-local walk can't match it), while a complete copy
+   * lives in a visually-hidden `.a-offscreen` child. Read the full amount from
+   * `.a-offscreen` and render tokens into the visible `[aria-hidden]` part,
+   * leaving `.a-offscreen` as the real dollars for screen readers.
+   */
+  function convertAmazonPrices(root, settings) {
+    if (!root.querySelectorAll) return 0;
+    const doc = docOf(root);
+    let converted = 0;
+    // include root itself if it is an .a-price (observer hands us added subtrees)
+    const widgets = [];
+    if (root.matches && root.matches(".a-price")) widgets.push(root);
+    for (const w of root.querySelectorAll(".a-price")) widgets.push(w);
+
+    for (const price of widgets) {
+      const vis = price.querySelector('[aria-hidden="true"]');
+      if (!vis || vis.querySelector(".tokenized")) continue; // no target, or already done
+      // Prefer the clean .a-offscreen copy, but fall back to the visible
+      // fragments' concatenated text — some widgets ship an empty .a-offscreen.
+      const offscreen = price.querySelector(".a-offscreen");
+      const amountText = (offscreen && offscreen.textContent.trim()) || vis.textContent;
+      const m = Convert.parseDollars(amountText)[0];
+      if (!m) continue;
+
+      const span = doc.createElement("span");
+      span.className = "tokenized";
+      span.setAttribute("data-usd-raw", m.raw);
+      span.setAttribute("data-usd-value", String(m.value));
+      span.setAttribute("title", m.raw);
+      span.textContent = Convert.formatToken(m, settings);
+      while (vis.firstChild) vis.removeChild(vis.firstChild);
+      vis.appendChild(span);
+      converted++;
+    }
+    return converted;
+  }
+
   /** Walk `root`, converting every eligible dollar amount. Returns count converted. */
   function convertRoot(root, settings) {
     if (!root) return 0;
@@ -105,6 +148,7 @@
     for (const node of collectTargets(root)) {
       if (convertTextNode(node, settings, doc)) converted++;
     }
+    converted += convertAmazonPrices(root, settings);
     return converted;
   }
 
@@ -128,7 +172,7 @@
     }
   }
 
-  const api = { convertRoot, convertTextNode, rePeg, unwrapAll, collectTargets, SKIP_SELECTOR };
+  const api = { convertRoot, convertTextNode, convertAmazonPrices, rePeg, unwrapAll, collectTargets, SKIP_SELECTOR };
 
   if (inNode) {
     module.exports = api;
