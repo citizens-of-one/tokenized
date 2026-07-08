@@ -32,16 +32,16 @@ The web is not just dollars. Tokenized recognizes roughly two dozen of the world
 Foreign amounts are first converted to their US-dollar value using a built-in exchange-rate table, then priced in tokens. The rates are approximate and bundled with the extension rather than pulled live — currencies rarely move enough to change a token figure in a way you would notice, and keeping everything local means the extension never has to phone home. The rate table is refreshed with new releases, and the settings panel shows you the date the rates are current as of.
 
 
-THE PEG: YOU CONTROL THE EXCHANGE RATE
+THE PEG: SET YOUR OWN TOKEN RATE
 
-"How many tokens is a dollar worth" depends entirely on which model you are buying. Tokenized lets you set the peg from the popup:
+Token prices vary widely, so Tokenized lets you choose the rate it converts at, right from the popup. Pick a preset or type your own:
 
-- Frontier — priced like a top-tier model ($15 per million tokens)
-- Standard — a sensible middle rate and the default ($1.50 per million tokens)
-- Budget — priced like a small, cheap model ($0.25 per million tokens)
-- Custom — type your own dollars-per-million-tokens and the whole web reprices instantly
+- Frontier — $15 per million tokens
+- Mid-market — $1.50 per million tokens (the default)
+- Budget — $0.25 per million tokens
+- Custom — enter any dollars-per-million-tokens rate and the whole web reprices instantly
 
-At the default Standard peg, one dollar is about 666,667 tokens. Slide to Budget and that same dollar balloons to four million tokens. Slide to Frontier and it shrinks to about 67,000. Watching a price swing by two orders of magnitude just because you changed which model you imagined buying is, frankly, the entire point.
+At the default Mid-market rate, one dollar is about 666,667 tokens. Switch to Budget and that same dollar balloons to four million tokens. Switch to Frontier and it shrinks to about 67,000. Watching a price swing by two orders of magnitude just because you changed the rate is, frankly, the entire point.
 
 
 HOVER TO SEE THE REAL PRICE
@@ -82,7 +82,7 @@ OPEN SOURCE AND FORKABLE
 Tokenized is a zero-build extension: plain, readable code with no bundler and no framework. It is meant to be forked, audited, and remixed. Want to peg prices to something other than tokens? Add a currency? Change the label? The whole thing is small enough to read in one sitting and modify in an afternoon.
 
 
-A HONEST NOTE ON THE NUMBERS
+AN HONEST NOTE ON THE NUMBERS
 
 These figures are for perspective and provocation, not accounting. Exchange rates are approximate and token prices are a moving target across an industry that reprices constantly. Tokenized is a lens for seeing familiar numbers in an unfamiliar unit — treat the token counts as a way to feel a price, not as financial or purchasing advice.
 

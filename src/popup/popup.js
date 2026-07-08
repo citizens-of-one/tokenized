@@ -2,9 +2,8 @@
 
 /**
  * Tokenized — popup settings UI.
- * Reads/writes chrome.storage.sync; renders the live peg citation.
+ * Reads/writes chrome.storage.sync; renders the live peg summary.
  * All peg math is borrowed from TokenizedConvert — no duplicated logic.
- * See spec §5.
  */
 (function () {
   const Convert = globalThis.TokenizedConvert;
@@ -18,7 +17,6 @@
     presets: Array.from(document.querySelectorAll('input[name="preset"]')),
     citeRate: document.getElementById("citeRate"),
     citePeg: document.getElementById("citePeg"),
-    citeFx: document.getElementById("citeFx"),
   };
 
   let settings = { ...DEFAULTS };
@@ -38,25 +36,22 @@
     el.abbreviate.checked = settings.abbreviate;
     el.custom.value = settings.customPricePerMillionUsd;
     for (const r of el.presets) r.checked = r.value === settings.preset;
-    el.custom.disabled = settings.preset !== "custom";
     el.controls.classList.toggle("disabled", !settings.enabled);
     renderCitation();
   }
 
   function renderCitation() {
     const price = currentPricePerMillion(settings);
+    el.citeRate.textContent = Number.isFinite(price) ? `$${price.toFixed(2)} / 1M tokens` : "— / 1M tokens";
+
     const perDollar = Convert.tokensPerDollarFor(settings);
-    const priceStr = Number.isFinite(price)
-      ? `$${price % 1 === 0 ? price : price.toFixed(2)} / 1M tokens`
-      : "—";
-    el.citeRate.textContent = priceStr;
-    if (Number.isFinite(perDollar)) {
+    if (Number.isFinite(price) && price > 0 && Number.isFinite(perDollar)) {
       const tokens = Convert.dollarsToTokens(1, perDollar);
-      el.citePeg.textContent = `$1 ≈ ${tokens.toLocaleString("en-US")} tokens`;
+      const body = settings.abbreviate ? Convert.abbreviate(tokens) : tokens.toLocaleString("en-US");
+      el.citePeg.textContent = `$1 = ${body} tokens`;
     } else {
-      el.citePeg.textContent = "$1 ≈ — tokens";
+      el.citePeg.textContent = "$1 = ∞ tokens";
     }
-    el.citeFx.textContent = `Non-USD converted at approximate rates · as of ${Convert.FX_AS_OF}`;
   }
 
   // Debounced, validated commit — never per keystroke (storage.sync quotas).
@@ -85,16 +80,30 @@
     commit();
   }
 
+  function selectCustom() {
+    const customRadio = el.presets.find((r) => r.value === "custom");
+    if (customRadio) customRadio.checked = true;
+    settings.preset = "custom";
+  }
+
   function wire() {
     el.enabled.addEventListener("change", onChange);
     el.abbreviate.addEventListener("change", onChange);
     for (const r of el.presets) r.addEventListener("change", onChange);
-    // custom rate: re-render live, but commit on change/blur, not each keystroke
+
+    // Typing in (or focusing) the custom field switches to the custom preset.
+    el.custom.addEventListener("focus", () => {
+      selectCustom();
+      render();
+      commit();
+    });
     el.custom.addEventListener("input", () => {
-      if (validCustom(el.custom.value)) {
-        settings.customPricePerMillionUsd = Number(el.custom.value);
-        renderCitation();
-      }
+      selectCustom();
+      if (validCustom(el.custom.value)) settings.customPricePerMillionUsd = Number(el.custom.value);
+      el.controls.classList.toggle("disabled", !settings.enabled);
+      for (const r of el.presets) r.checked = r.value === settings.preset;
+      renderCitation();
+      commit();
     });
     el.custom.addEventListener("change", onChange);
     el.custom.addEventListener("blur", onChange);
