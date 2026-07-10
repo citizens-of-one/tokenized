@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tokenized — See the whole internet priced in AI tokens</title>
+<meta name="description" content="Tokenized is a Chrome extension that rewrites every currency amount on any page into what it would cost in AI tokens. Free, private, local, and open-source.">
+<link rel="icon" type="image/png" href="assets/badge.png">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Tokenized — See the whole internet priced in AI tokens">
+<meta property="og:description" content="A Chrome extension that reprices every dollar on the web in AI tokens. A new measuring tape for a world already priced by the million.">
+<meta property="og:image" content="assets/logo.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Tokenized — See the whole internet priced in AI tokens">
+<meta name="twitter:description" content="A Chrome extension that reprices every dollar on the web in AI tokens.">
+<meta name="twitter:image" content="assets/logo.png">
+<style>
+@font-face { font-family: "Archivo"; src: url("fonts/Archivo.woff2") format("woff2"); font-weight: 100 900; font-style: normal; font-display: swap; }
+@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&display=swap');
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin: 0; background: #0C0F12; }
+a { color: #8AA0FF; text-decoration: none; }
+a:hover { color: #A9B8FF; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+::selection { background: rgba(53,201,92,.28); color: #F2F4F5; }
+.cta-primary { transition: background .15s, transform .15s, box-shadow .15s; }
+.cta-primary:hover { background: #5FDC82 !important; transform: translateY(-2px); }
+.cta-ghost { transition: background .15s, border-color .15s, transform .15s; }
+.cta-ghost:hover { background: #161B20 !important; border-color: rgba(255,255,255,.22) !important; transform: translateY(-2px); }
+.header-cta { transition: background .15s, transform .15s; }
+.header-cta:hover { background: #5FDC82 !important; transform: translateY(-1px); }
+</style>
+</head>
+<body>
+<div style="background:#0C0F12; color:#F2F4F5; font-family:'Archivo',system-ui,sans-serif; -webkit-font-smoothing:antialiased; min-height:100vh; overflow-x:hidden;">
+
+  <!-- ===================== HEADER ===================== -->
+  <header style="position:sticky; top:0; z-index:50; backdrop-filter:blur(14px) saturate(120%); background:rgba(12,15,18,.72); border-bottom:1px solid rgba(255,255,255,.08);">
+    <div style="max-width:1120px; margin:0 auto; padding:12px 22px; display:flex; align-items:center; gap:16px;">
+      <div style="display:flex; align-items:center; gap:12px; min-width:0;">
+        <img src="assets/badge.png" alt="Tokenized" style="width:38px; height:38px; display:block; flex:none;" />
+        <div style="min-width:0; line-height:1;">
+          <div style="font-size:20px; font-weight:700; letter-spacing:-0.02em;">Tokenized</div>
+          <div id="selfLogo" style="font-family:'JetBrains Mono',ui-monospace,monospace; font-size:10px; color:#6B747B; margin-top:4px; letter-spacing:0.02em;">this logo: &mdash;</div>
+        </div>
+      </div>
+
+      <div style="flex:1;"></div>
+
+      <a href="https://chromewebstore.google.com/" target="_blank" rel="noopener" class="header-cta" style="flex:none; display:inline-flex; align-items:center; gap:8px; padding:9px 16px; background:#35C95C; color:#08130B; border-radius:10px; font-size:13.5px; font-weight:700; letter-spacing:-0.01em;">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="10" stroke="#08130B" stroke-width="2"/><circle cx="12" cy="12" r="4" stroke="#08130B" stroke-width="2"/><path d="M12 8h9M8.5 13.9 4 6.2M15.5 13.9 11 21.8" stroke="#08130B" stroke-width="2" stroke-linecap="round"/></svg>
+        Add to Chrome
+      </a>
+    </div>
+  </header>
+
+  <!-- ===================== HERO ===================== -->
+  <section style="position:relative; overflow:hidden; border-bottom:1px solid rgba(255,255,255,.06);">
+    <div style="position:absolute; inset:0; pointer-events:none; user-select:none; font-family:'JetBrains Mono',ui-monospace,monospace; font-weight:700; font-size:clamp(28px,5vw,46px); color:rgba(255,255,255,.035);">
+      <span style="position:absolute; top:8%; left:4%;">667T</span>
+      <span style="position:absolute; top:66%; left:1%;">98.7M</span>
+      <span style="position:absolute; top:14%; right:3%;">4.2B</span>
+      <span style="position:absolute; bottom:8%; right:6%;">1.07B</span>
+    </div>
+
+    <div style="position:relative; max-width:1120px; margin:0 auto; padding:clamp(52px,8vw,104px) 22px clamp(56px,8vw,96px); display:flex; flex-wrap:wrap; align-items:center; gap:clamp(36px,5vw,64px);">
+
+      <!-- Left: pitch -->
+      <div style="flex:1 1 420px; min-width:300px;">
+        <div style="display:inline-flex; align-items:center; gap:8px; font-family:'JetBrains Mono',ui-monospace,monospace; font-size:11px; letter-spacing:0.2em; color:#35C95C; border:1px solid rgba(53,201,92,.28); border-radius:999px; padding:6px 13px; margin-bottom:26px;">
+          <span style="width:6px; height:6px; border-radius:50%; background:#35C95C; display:block;"></span>
+          A CHROME EXTENSION
+        </div>
+        <h1 style="font-size:clamp(38px,6vw,66px); font-weight:900; letter-spacing:-0.035em; line-height:1.02; margin:0;">See the whole<br/>internet priced in <span style="color:#35C95C;">AI tokens.</span></h1>
+        <p style="font-size:clamp(17px,2.2vw,20px); font-weight:500; color:#7C858C; line-height:1.5; letter-spacing:-0.01em; margin:24px 0 0; max-width:500px;">Tokenized rewrites every currency amount on any page into what it would cost in large-language-model tokens. A new measuring tape for a world that's already being priced by the million.</p>
+
+        <div style="display:flex; flex-wrap:wrap; gap:13px; margin-top:34px;">
+          <a href="https://chromewebstore.google.com/" target="_blank" rel="noopener" class="cta-primary" style="display:inline-flex; align-items:center; gap:10px; padding:15px 24px; background:#35C95C; color:#08130B; border-radius:13px; font-size:16px; font-weight:700; letter-spacing:-0.01em; box-shadow:0 8px 30px rgba(53,201,92,.22);">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="10" stroke="#08130B" stroke-width="2"/><circle cx="12" cy="12" r="4" stroke="#08130B" stroke-width="2"/><path d="M12 8h9M8.5 13.9 4 6.2M15.5 13.9 11 21.8" stroke="#08130B" stroke-width="2" stroke-linecap="round"/></svg>
+            Add to Chrome
+          </a>
+          <a href="https://github.com/citizens-of-one/studio-plug-token-dollars" target="_blank" rel="noopener" class="cta-ghost" style="display:inline-flex; align-items:center; gap:10px; padding:15px 22px; background:#0F1317; color:#E4E7E9; border:1px solid rgba(255,255,255,.12); border-radius:13px; font-size:16px; font-weight:600; letter-spacing:-0.01em;">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="#E4E7E9"><path d="M12 2C6.48 2 2 6.58 2 12.25c0 4.53 2.87 8.37 6.84 9.73.5.1.68-.22.68-.49 0-.24-.01-.87-.01-1.71-2.78.62-3.37-1.37-3.37-1.37-.45-1.18-1.11-1.5-1.11-1.5-.91-.63.07-.62.07-.62 1 .07 1.53 1.06 1.53 1.06.89 1.56 2.34 1.11 2.91.85.09-.66.35-1.11.63-1.37-2.22-.26-4.55-1.14-4.55-5.06 0-1.12.39-2.03 1.03-2.75-.1-.26-.45-1.3.1-2.71 0 0 .84-.28 2.75 1.05a9.4 9.4 0 0 1 2.5-.34c.85 0 1.7.12 2.5.34 1.9-1.33 2.74-1.05 2.74-1.05.55 1.41.2 2.45.1 2.71.64.72 1.03 1.63 1.03 2.75 0 3.93-2.34 4.79-4.57 5.05.36.32.68.94.68 1.9 0 1.37-.01 2.47-.01 2.81 0 .27.18.6.69.49A10.04 10.04 0 0 0 22 12.25C22 6.58 17.52 2 12 2z"/></svg>
+            Fork on GitHub
+          </a>
+        </div>
+        <div style="font-family:'JetBrains Mono',ui-monospace,monospace; font-size:11.5px; color:#4E575E; margin-top:16px;">Free. Private. Local.</div>
+      </div>
+
+      <!-- Right: morph card -->
+      <div style="flex:1 1 360px; min-width:300px; display:flex; justify-content:center;">
+        <div style="width:100%; max-width:420px; background:#0F1317; border:1px solid rgba(255,255,255,.09); border-radius:20px; box-shadow:0 30px 80px rgba(0,0,0,.5); overflow:hidden;">
+          <div style="display:flex; align-items:center; gap:10px; padding:13px 16px; background:#0C0F12; border-bottom:1px solid rgba(255,255,255,.07);">
+            <span style="display:flex; gap:6px;"><span style="width:10px; height:10px; border-radius:50%; background:#2A2F34;"></span><span style="width:10px; height:10px; border-radius:50%; background:#2A2F34;"></span><span style="width:10px; height:10px; border-radius:50%; background:#2A2F34;"></span></span>
+            <span style="flex:1; font-family:'JetBrains Mono',ui-monospace,monospace; font-size:12px; color:#5A6167;">the-internet.com</span>
+            <span style="display:inline-flex; align-items:center; gap:5px; font-family:'JetBrains Mono',ui-monospace,monospace; font-size:10px; color:#35C95C;"><span style="width:5px; height:5px; border-radius:50%; background:#35C95C; display:block;"></span>ON</span>
+          </div>
+          <div style="padding:38px 30px 40px; min-height:230px; display:flex; flex-direction:column; justify-content:center;">
+            <div id="heroCard" style="transition:opacity .4s ease, transform .4s ease;">
+              <div id="heroLabel" style="font-size:15px; font-weight:600; color:#7C858C; letter-spacing:-0.01em;">&nbsp;</div>
+              <div style="display:flex; align-items:baseline; gap:14px; margin-top:14px; flex-wrap:wrap;">
+                <span id="heroDollar" style="font-family:'JetBrains Mono',ui-monospace,monospace; font-size:26px; font-weight:600; color:#5A6167; text-decoration:line-through; text-decoration-color:rgba(90,97,103,.6);">&nbsp;</span>
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#35C95C" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="12" x2="17" y2="12"/><polyline points="12 6 18 12 12 18"/></svg>
+              </div>
+              <div style="display:flex; align-items:baseline; gap:12px; margin-top:12px;">
+                <span id="heroTok" style="font-family:'JetBrains Mono',ui-monospace,monospace; font-size:clamp(48px,10vw,68px); font-weight:700; color:#35C95C; letter-spacing:-0.03em; line-height:0.95;">0</span>
+                <span style="font-size:22px; font-weight:600; color:#2E7D3E;">tokens</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ===================== RATE CONTROL ===================== -->
+  <section id="rate" style="max-width:1120px; margin:0 auto; padding:clamp(64px,9vw,104px) 22px;">
+    <div style="max-width:640px;">
+      <div style="font-family:'JetBrains Mono',ui-monospace,monospace; font-size:12px; letter-spacing:0.24em; color:#35C95C; margin-bottom:16px;">THE RATE IS YOURS</div>
+      <h2 style="font-size:clamp(30px,4.4vw,46px); font-weight:800; letter-spacing:-0.03em; line-height:1.05; margin:0;">Pick a rate. Watch the tape stretch.</h2>
+      <p style="font-size:clamp(16px,2vw,19px); font-weight:500; color:#7C858C; line-height:1.5; margin:18px 0 0;">Token prices move. So the same coffee can cost 60&times; more or less depending on which model you're paying. The measuring tape is honest about being elastic.</p>
+    </div>
+
+    <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:22px; align-items:start; margin-top:42px;">
+
+      <!-- Preset picker -->
+      <div style="background:#0F1317; border:1px solid rgba(255,255,255,.08); border-radius:18px; overflow:hidden;">
+        <div style="padding:16px 20px 10px; font-family:'JetBrains Mono',ui-monospace,monospace; font-size:10.5px; letter-spacing:0.22em; color:#6B747B;">PRICE PER 1M TOKENS</div>
+        <div id="presets"></div>
+        <div id="customRow" style="display:flex; align-items:center; gap:13px; padding:15px 20px; cursor:pointer; border-top:1px solid rgba(255,255,255,.06); transition:background .12s;">
+          <span id="customRadioOuter" style="flex:none; width:20px; height:20px; border-radius:50%; border:2px solid rgba(255,255,255,.28); display:flex; align-items:center; justify-content:center; transition:border-color .15s;"><span id="customRadioInner" style="width:10px; height:10px; border-radius:50%; background:#35C95C; transform:scale(0); transition:transform .15s cubic-bezier(.2,.7,.2,1);"></span></span>
+          <div style="flex:1; min-width:0;">
+            <div style="font-size:16px; font-weight:600; letter-spacing:-0.01em;">Custom</div>
+            <div style="font-size:12.5px; color:#7C858C; margin-top:2px;">Name your own rate</div>
+          </div>
+          <div style="display:flex; align-items:center; gap:6px; flex:none;">
+            <span style="font-size:15px; color:#7C858C;">$</span>
+            <input id="customInput" value="1.50" inputmode="decimal" style="width:66px; background:#0C0F12; border:1px solid rgba(255,255,255,.16); border-radius:8px; color:#F2F4F5; font-family:'JetBrains Mono',ui-monospace,monospace; font-size:14px; font-weight:600; padding:7px 9px; text-align:right; outline:none;" />
+          </div>
+        </div>
+        <div style="padding:18px 20px; border-top:1px solid rgba(53,201,92,.18); background:linear-gradient(180deg, rgba(53,201,92,.07), rgba(53,201,92,.015)); display:flex; align-items:baseline; justify-content:space-between; gap:12px;">
+          <span style="font-size:13px; color:#8B949B; font-weight:500;">At this rate</span>
+          <span style="font-family:'JetBrains Mono',ui-monospace,monospace; font-size:clamp(15px,2.4vw,19px); font-weight:700; color:#35C95C; letter-spacing:-0.01em;">$1 = <span id="perDollar">&mdash;</span> tokens</span>
+        </div>
+      </div>
+
+      <!-- Live basket -->
+      <div style="background:#0F1317; border:1px solid rgba(255,255,255,.08); border-radius:18px; overflow:hidden;">
+        <div style="padding:16px 20px 10px; font-family:'JetBrains Mono',ui-monospace,monospace; font-size:10.5px; letter-spacing:0.22em; color:#6B747B;">A SAMPLE BASKET</div>
+        <div id="basket"></div>
+        <div style="padding:15px 20px; border-top:1px solid rgba(255,255,255,.06); font-size:13px; color:#6B747B; font-style:italic;">Even the measuring tape stretches.</div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ===================== GALLERY ===================== -->
+  <section id="gallery" style="background:#000; border-top:1px solid rgba(255,255,255,.06); border-bottom:1px solid rgba(255,255,255,.06);">
+    <div style="max-width:1120px; margin:0 auto; padding:clamp(64px,9vw,104px) 22px;">
+      <div style="text-align:center; max-width:680px; margin:0 auto;">
+        <div style="font-family:'JetBrains Mono',ui-monospace,monospace; font-size:12px; letter-spacing:0.24em; color:#35C95C; margin-bottom:16px;">THE VIEW FROM HERE</div>
+        <h2 style="font-size:clamp(30px,4.6vw,48px); font-weight:800; letter-spacing:-0.03em; line-height:1.05; margin:0;">Familiar prices, freshly absurd.</h2>
+        <p style="font-size:clamp(16px,2vw,19px); font-weight:500; color:#7C858C; line-height:1.5; margin:18px auto 0; max-width:520px;">The same numbers you scroll past every day &mdash; now in the currency the machines actually count in.</p>
+      </div>
+
+      <div id="gallery-grid" style="display:grid; grid-template-columns:repeat(auto-fit,minmax(300px,1fr)); gap:24px; margin-top:48px;"></div>
+    </div>
+  </section>
+
+  <!-- ===================== HOW IT WORKS ===================== -->
+  <section id="how" style="max-width:1120px; margin:0 auto; padding:clamp(64px,9vw,104px) 22px;">
+    <div style="max-width:640px;">
+      <div style="font-family:'JetBrains Mono',ui-monospace,monospace; font-size:12px; letter-spacing:0.24em; color:#35C95C; margin-bottom:16px;">HOW IT WORKS</div>
+      <h2 style="font-size:clamp(30px,4.4vw,46px); font-weight:800; letter-spacing:-0.03em; line-height:1.05; margin:0;">Set it once.<br/>Every price follows.</h2>
+    </div>
+
+    <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:22px; margin-top:44px;">
+      <div style="background:#0F1317; border:1px solid rgba(255,255,255,.08); border-radius:16px; padding:26px 24px;">
+        <div style="font-family:'JetBrains Mono',ui-monospace,monospace; font-size:13px; color:#35C95C; margin-bottom:16px;">01</div>
+        <div style="font-size:19px; font-weight:700; letter-spacing:-0.01em;">Reads any page</div>
+        <p style="font-size:15px; color:#7C858C; line-height:1.55; margin:10px 0 0;">Prices, salaries, invoices, listings. Tokenized finds every figure in the page and re-prices it in place, as you scroll.</p>
+      </div>
+      <div style="background:#0F1317; border:1px solid rgba(255,255,255,.08); border-radius:16px; padding:26px 24px;">
+        <div style="font-family:'JetBrains Mono',ui-monospace,monospace; font-size:13px; color:#35C95C; margin-bottom:16px;">02</div>
+        <div style="font-size:19px; font-weight:700; letter-spacing:-0.01em;">Speaks money fluently</div>
+        <p style="font-size:15px; color:#7C858C; line-height:1.55; margin:10px 0 0;">Around two dozen currencies &mdash; symbols, ISO codes, and European number formats. <span style="font-family:'JetBrains Mono',ui-monospace,monospace; color:#B8BCC0;">$ &euro; &pound; &yen;</span> all understood.</p>
+      </div>
+      <div style="background:#0F1317; border:1px solid rgba(255,255,255,.08); border-radius:16px; padding:26px 24px;">
+        <div style="font-family:'JetBrains Mono',ui-monospace,monospace; font-size:13px; color:#35C95C; margin-bottom:16px;">03</div>
+        <div style="font-size:19px; font-weight:700; letter-spacing:-0.01em;">Hover for the truth</div>
+        <p style="font-size:15px; color:#7C858C; line-height:1.55; margin:10px 0 0;">Every converted figure keeps its original. Hover any number to see the dollars again &mdash; the tape never hides the source.</p>
+      </div>
+    </div>
+
+    <div style="display:flex; align-items:center; justify-content:center; gap:12px; margin-top:26px; padding:16px; border:1px solid rgba(255,255,255,.08); border-radius:14px; background:#0C0F12; flex-wrap:wrap; text-align:center;">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#35C95C" stroke-width="2"><rect x="4" y="11" width="16" height="9" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+      <span style="font-size:14.5px; font-weight:500; color:#B8BCC0;">Collects no data. Makes no network requests. Runs fully locally, in your browser.</span>
+    </div>
+  </section>
+
+  <!-- ===================== EVERYTHING IS TOKENIZED ===================== -->
+  <section style="background:#0F1317; border-top:1px solid rgba(255,255,255,.06); border-bottom:1px solid rgba(255,255,255,.06);">
+    <div style="max-width:820px; margin:0 auto; padding:clamp(72px,10vw,120px) 22px; text-align:center;">
+      <div style="font-family:'JetBrains Mono',ui-monospace,monospace; font-size:12px; letter-spacing:0.24em; color:#B57BE0; margin-bottom:20px;">EVERYTHING IS TOKENIZED</div>
+      <h2 style="font-size:clamp(32px,5vw,54px); font-weight:900; letter-spacing:-0.035em; line-height:1.03; margin:0;">Including this.</h2>
+      <p style="font-size:clamp(17px,2.3vw,21px); font-weight:500; color:#9BA3AA; line-height:1.55; margin:26px auto 0; max-width:620px;">Building the whole of Tokenized &mdash; the extension, this website, and every marketing asset &mdash; cost about <span style="color:#F2F4F5; font-family:'JetBrains Mono',ui-monospace,monospace;">~50M tokens</span> &mdash; about the cost of seven Starbucks coffees.</p>
+
+      <div style="display:flex; flex-wrap:wrap; justify-content:center; gap:12px; margin-top:38px;">
+        <span style="font-family:'JetBrains Mono',ui-monospace,monospace; font-size:12.5px; color:#7C858C; background:#0C0F12; border:1px solid rgba(255,255,255,.09); border-radius:999px; padding:9px 16px;">Design &middot; ~10M tokens</span>
+        <span style="font-family:'JetBrains Mono',ui-monospace,monospace; font-size:12.5px; color:#7C858C; background:#0C0F12; border:1px solid rgba(255,255,255,.09); border-radius:999px; padding:9px 16px;">App dev &middot; ~30M tokens</span>
+        <span style="font-family:'JetBrains Mono',ui-monospace,monospace; font-size:12.5px; color:#7C858C; background:#0C0F12; border:1px solid rgba(255,255,255,.09); border-radius:999px; padding:9px 16px;">Web dev &middot; ~10M tokens</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== OPEN + FORKABLE ===================== -->
+  <section style="max-width:1120px; margin:0 auto; padding:clamp(64px,9vw,104px) 22px;">
+    <div style="display:flex; flex-wrap:wrap; align-items:center; gap:clamp(32px,5vw,60px);">
+      <div style="flex:1 1 380px; min-width:300px;">
+        <div style="font-family:'JetBrains Mono',ui-monospace,monospace; font-size:12px; letter-spacing:0.24em; color:#35C95C; margin-bottom:16px;">OPEN &amp; FORKABLE</div>
+        <h2 style="font-size:clamp(30px,4.4vw,46px); font-weight:800; letter-spacing:-0.03em; line-height:1.05; margin:0;">MIT-licensed.<br/>Yours to fork.</h2>
+        <p style="font-size:clamp(16px,2vw,19px); font-weight:500; color:#7C858C; line-height:1.5; margin:18px 0 0; max-width:480px;">Clone it, swap the unit, ship your own. Price the internet in whatever makes the absurdity land for you. The tape doesn't care what you measure with.</p>
+        <a href="https://github.com/citizens-of-one/studio-plug-token-dollars" target="_blank" rel="noopener" class="cta-ghost" style="display:inline-flex; align-items:center; gap:10px; margin-top:30px; padding:14px 22px; background:#0F1317; color:#E4E7E9; border:1px solid rgba(255,255,255,.14); border-radius:13px; font-size:15.5px; font-weight:600;">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="#E4E7E9"><path d="M12 2C6.48 2 2 6.58 2 12.25c0 4.53 2.87 8.37 6.84 9.73.5.1.68-.22.68-.49 0-.24-.01-.87-.01-1.71-2.78.62-3.37-1.37-3.37-1.37-.45-1.18-1.11-1.5-1.11-1.5-.91-.63.07-.62.07-.62 1 .07 1.53 1.06 1.53 1.06.89 1.56 2.34 1.11 2.91.85.09-.66.35-1.11.63-1.37-2.22-.26-4.55-1.14-4.55-5.06 0-1.12.39-2.03 1.03-2.75-.1-.26-.45-1.3.1-2.71 0 0 .84-.28 2.75 1.05a9.4 9.4 0 0 1 2.5-.34c.85 0 1.7.12 2.5.34 1.9-1.33 2.74-1.05 2.74-1.05.55 1.41.2 2.45.1 2.71.64.72 1.03 1.63 1.03 2.75 0 3.93-2.34 4.79-4.57 5.05.36.32.68.94.68 1.9 0 1.37-.01 2.47-.01 2.81 0 .27.18.6.69.49A10.04 10.04 0 0 0 22 12.25C22 6.58 17.52 2 12 2z"/></svg>
+          View the source
+        </a>
+      </div>
+      <div style="flex:1 1 300px; min-width:280px; display:grid; grid-template-columns:1fr 1fr; gap:12px;">
+        <div style="background:#0F1317; border:1px solid rgba(53,201,92,.28); border-radius:14px; padding:20px 18px;"><div style="font-size:15.5px; font-weight:700; color:#35C95C;">AI tokens</div><div style="font-size:12.5px; color:#6B747B; margin-top:4px;">the default</div></div>
+        <div style="background:#0F1317; border:1px solid rgba(255,255,255,.08); border-radius:14px; padding:20px 18px;"><div style="font-size:15.5px; font-weight:700;">Big Macs</div><div style="font-size:12.5px; color:#6B747B; margin-top:4px;">a classic index</div></div>
+        <div style="background:#0F1317; border:1px solid rgba(255,255,255,.08); border-radius:14px; padding:20px 18px;"><div style="font-size:15.5px; font-weight:700;">Gallons of gas</div><div style="font-size:12.5px; color:#6B747B; margin-top:4px;">regional, honest</div></div>
+        <div style="background:#0F1317; border:1px solid rgba(255,255,255,.08); border-radius:14px; padding:20px 18px;"><div style="font-size:15.5px; font-weight:700;">Min-wage hours</div><div style="font-size:12.5px; color:#6B747B; margin-top:4px;">the sobering one</div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== FOOTER ===================== -->
+  <footer style="border-top:1px solid rgba(255,255,255,.08); background:#0C0F12;">
+    <div style="max-width:1120px; margin:0 auto; padding:52px 22px 40px;">
+      <div style="display:flex; flex-wrap:wrap; align-items:flex-start; gap:32px; justify-content:space-between;">
+        <div style="max-width:340px;">
+          <div style="display:flex; align-items:center; gap:12px;">
+            <img src="assets/badge.png" alt="Tokenized" style="width:36px; height:36px; display:block;" />
+            <span style="font-size:19px; font-weight:700; letter-spacing:-0.02em;">Tokenized</span>
+          </div>
+          <p style="font-size:14px; color:#7C858C; line-height:1.55; margin:16px 0 0;">A satirical utility from One Inc. Green is the economy you know; dark is the one already counting.</p>
+        </div>
+        <div style="display:flex; gap:56px; flex-wrap:wrap;">
+          <div>
+            <div style="font-family:'JetBrains Mono',ui-monospace,monospace; font-size:10.5px; letter-spacing:0.2em; color:#4E575E; margin-bottom:14px;">Product</div>
+            <div style="display:flex; flex-direction:column; gap:11px; font-size:14px;">
+              <a href="https://chromewebstore.google.com/" target="_blank" rel="noopener">Add to Chrome</a>
+              <a href="https://github.com/citizens-of-one/studio-plug-token-dollars" target="_blank" rel="noopener">GitHub</a>
+            </div>
+          </div>
+          <div>
+            <div style="font-family:'JetBrains Mono',ui-monospace,monospace; font-size:10.5px; letter-spacing:0.2em; color:#4E575E; margin-bottom:14px;">Company</div>
+            <div style="display:flex; flex-direction:column; gap:11px; font-size:14px;">
+              <a href="https://inc.one/?utm_source=tokenized&utm_medium=site&utm_campaign=none" target="_blank" rel="noopener">One Inc</a>
+              <a href="https://mythos.one/me/citizensofone/32acb4" target="_blank" rel="noopener">Privacy policy</a>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:14px; margin-top:44px; padding-top:22px; border-top:1px solid rgba(255,255,255,.07);">
+        <div style="font-size:13px; color:#5A6167;">&copy; 2026 <a href="https://inc.one/?utm_source=tokenized&utm_medium=site&utm_campaign=none" target="_blank" rel="noopener">Cooperating Citizens of One, Inc.</a></div>
+      </div>
+    </div>
+  </footer>
+
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  // ---- Data (ported verbatim from the Claude Design component) ----
+  var PRESETS = [
+    { id: "Frontier",   price: 15,   subtitle: "Cutting-edge models" },
+    { id: "Mid-market", price: 1.5,  subtitle: "The everyday balance" },
+    { id: "Budget",     price: 0.25, subtitle: "Cheap and cheerful" }
+  ];
+  var HERO = [
+    { label: "a morning coffee",   dollars: 4.99, dollarStr: "$4.99" },
+    { label: "monthly rent",       dollars: 1600, dollarStr: "$1,600" },
+    { label: "a $1B acquisition",  dollars: 1e9,  dollarStr: "$1B" }
+  ];
+  var BASKET = [
+    { label: "Morning coffee",         dollars: 4.99,   orig: "$4.99",        unitLabel: "tokens" },
+    { label: "Streaming subscription", dollars: 20,     orig: "$20 / mo",     unitLabel: "tokens / mo" },
+    { label: "City apartment",         dollars: 1600,   orig: "$1,600 / mo",  unitLabel: "tokens / mo" },
+    { label: "Engineer salary",        dollars: 100000, orig: "$100,000 / yr",unitLabel: "tokens / yr" }
+  ];
+  // Gallery is fixed at the mid-market default for stable, screenshot-ready figures.
+  var GALLERY = [
+    { site: "bluebottlecoffee.com", brand: "Blue Bottle", color: "#1263E0", badge: "Cafe",       title: "Oat milk latte",           dol: "$4.99",   tok: "3.3M",  suffix: "" },
+    { site: "spotify.com",          brand: "Spotify",     color: "#1DB954", badge: "Premium",    title: "Monthly subscription",     dol: "$20",     tok: "13.3M", suffix: " / mo" },
+    { site: "zillow.com",           brand: "Zillow",      color: "#1277E1", badge: "Downtown LA",title: "Modern 1BR apartment",     dol: "$1,600",  tok: "1.07B", suffix: " / mo" },
+    { site: "linkedin.com",         brand: "LinkedIn",    color: "#0A66C2", badge: "Full-time",  title: "Senior engineer salary",   dol: "$100K",   tok: "66.7B", suffix: " / yr" },
+    { site: "techcrunch.com",       brand: "TechCrunch",  color: "#0A8F35", badge: "Startups",   title: "The acquisition closed at",dol: "$1B",     tok: "667T",  suffix: "" },
+    { site: "tesla.com",            brand: "Tesla",       color: "#E82127", badge: "Model 3",    title: "New electric sedan",       dol: "$42,990", tok: "28.7B", suffix: "" }
+  ];
+  var SELF_LOGO_DOLLARS = 7.2; // canonical worth of the logo asset
+
+  var state = { rate: 1.5, preset: "Mid-market", custom: "1.50", heroIdx: 0, heroVal: 0, heroVis: true };
+  var raf = null, to = null, reduced = false;
+
+  // ---- Peg math (identical to the extension's default peg: $/M tokens) ----
+  function activeRate() {
+    if (state.preset === "Custom") return parseFloat(state.custom) || 0;
+    return state.rate;
+  }
+  function perDollarNum() { var r = activeRate(); return r > 0 ? 1e6 / r : 0; }
+  function tokensFor(dollars) { return dollars * perDollarNum(); }
+
+  function abbr(n) {
+    if (!isFinite(n)) return "∞";
+    var t = function (x) {
+      var d = x < 10 ? 2 : (x < 100 ? 1 : 0);
+      return x.toFixed(d).replace(/\.?0+$/, "");
+    };
+    if (n >= 1e12) return t(n / 1e12) + "T";
+    if (n >= 1e9)  return t(n / 1e9)  + "B";
+    if (n >= 1e6)  return t(n / 1e6)  + "M";
+    if (n >= 1e3)  return t(n / 1e3)  + "K";
+    return Math.round(n).toLocaleString("en-US");
+  }
+
+  var $ = function (id) { return document.getElementById(id); };
+
+  // ---- Renderers ----
+  function renderPerDollar() {
+    $("perDollar").textContent = Math.round(perDollarNum()).toLocaleString("en-US");
+  }
+  function renderSelfLogo() {
+    $("selfLogo").innerHTML = "this logo: ~" + abbr(tokensFor(SELF_LOGO_DOLLARS)) + " tokens";
+  }
+  function renderPresets() {
+    var host = $("presets");
+    host.innerHTML = "";
+    PRESETS.forEach(function (p) {
+      var on = state.preset === p.id;
+      var row = document.createElement("div");
+      row.style.cssText = "display:flex; align-items:center; gap:13px; padding:15px 20px; cursor:pointer; border-top:1px solid rgba(255,255,255,.06); background:" + (on ? "rgba(53,201,92,.06)" : "transparent") + "; transition:background .12s;";
+      row.innerHTML =
+        '<span style="flex:none; width:20px; height:20px; border-radius:50%; border:2px solid ' + (on ? "#35C95C" : "rgba(255,255,255,.28)") + '; display:flex; align-items:center; justify-content:center; transition:border-color .15s;"><span style="width:10px; height:10px; border-radius:50%; background:#35C95C; transform:scale(' + (on ? 1 : 0) + '); transition:transform .15s cubic-bezier(.2,.7,.2,1);"></span></span>' +
+        '<div style="flex:1; min-width:0;"><div style="font-size:16px; font-weight:600; letter-spacing:-0.01em;">' + p.id + '</div><div style="font-size:12.5px; color:#7C858C; margin-top:2px;">' + p.subtitle + '</div></div>' +
+        '<span style="font-family:\'JetBrains Mono\',ui-monospace,monospace; font-size:15px; font-weight:700; letter-spacing:-0.01em; white-space:nowrap; color:' + (on ? "#35C95C" : "#C7CDD1") + ';">$' + (Number.isInteger(p.price) ? p.price : p.price.toFixed(2)) + '</span>';
+      row.addEventListener("click", function () { selectPreset(p); });
+      host.appendChild(row);
+    });
+    // custom row active state
+    var customOn = state.preset === "Custom";
+    $("customRow").style.background = customOn ? "rgba(53,201,92,.06)" : "transparent";
+    $("customRadioOuter").style.borderColor = customOn ? "#35C95C" : "rgba(255,255,255,.28)";
+    $("customRadioInner").style.transform = "scale(" + (customOn ? 1 : 0) + ")";
+  }
+  function renderBasket() {
+    var host = $("basket");
+    host.innerHTML = "";
+    BASKET.forEach(function (b) {
+      var row = document.createElement("div");
+      row.style.cssText = "display:flex; align-items:center; justify-content:space-between; gap:14px; padding:16px 20px; border-top:1px solid rgba(255,255,255,.06);";
+      row.innerHTML =
+        '<div style="min-width:0;"><div style="font-size:15.5px; font-weight:600; letter-spacing:-0.01em;">' + b.label + '</div><div style="font-size:12.5px; color:#6B747B; margin-top:2px;">' + b.orig + '</div></div>' +
+        '<div style="text-align:right; flex:none;"><div style="font-family:\'JetBrains Mono\',ui-monospace,monospace; font-size:19px; font-weight:700; letter-spacing:-0.01em; white-space:nowrap; color:#35C95C;">' + abbr(tokensFor(b.dollars)) + '</div><div style="font-size:11px; color:#6B747B; margin-top:1px;">' + b.unitLabel + '</div></div>';
+      host.appendChild(row);
+    });
+  }
+  function renderGallery() {
+    var host = $("gallery-grid");
+    GALLERY.forEach(function (g) {
+      var card = document.createElement("div");
+      card.style.cssText = "background:#fff; border-radius:16px; overflow:hidden; box-shadow:0 12px 40px rgba(0,0,0,.4);";
+      card.innerHTML =
+        '<div style="display:flex; align-items:center; gap:10px; padding:11px 15px; background:#F1F2F4; border-bottom:1px solid #e3e5e8;">' +
+          '<span style="display:flex; gap:6px;"><span style="width:10px; height:10px; border-radius:50%; background:#ff5f57;"></span><span style="width:10px; height:10px; border-radius:50%; background:#febc2e;"></span><span style="width:10px; height:10px; border-radius:50%; background:#28c840;"></span></span>' +
+          '<span style="flex:1; background:#fff; border:1px solid #e0e2e5; border-radius:7px; padding:5px 12px; font-size:12.5px; color:#6b7178; font-family:\'JetBrains Mono\',ui-monospace,monospace;">' + g.site + '</span>' +
+        '</div>' +
+        '<div style="padding:20px 22px 22px;">' +
+          '<div style="display:flex; align-items:center; gap:9px; margin-bottom:14px;">' +
+            '<img src="https://www.google.com/s2/favicons?domain=' + g.site + '&sz=64" alt="" width="20" height="20" style="width:20px; height:20px; border-radius:5px; object-fit:contain; flex-shrink:0;" onerror="this.style.display=\'none\'" />' +
+            '<span style="font-size:16px; font-weight:800; letter-spacing:-0.02em; color:' + g.color + ';">' + g.brand + '</span>' +
+            '<span style="margin-left:auto; font-size:11.5px; font-weight:700; color:#8a9099; letter-spacing:0.04em; text-transform:uppercase;">' + g.badge + '</span>' +
+          '</div>' +
+          '<div style="font-size:19px; font-weight:800; color:#111; letter-spacing:-0.02em; line-height:1.2;">' + g.title + '</div>' +
+          '<div style="display:flex; align-items:center; gap:10px; margin-top:16px;">' +
+            '<span style="font-family:\'JetBrains Mono\',ui-monospace,monospace; font-size:19px; font-weight:600; color:#9aa0a7; text-decoration:line-through;">' + g.dol + g.suffix + '</span>' +
+            '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#c4c8cc" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="12" x2="17" y2="12"/><polyline points="12 6 18 12 12 18"/></svg>' +
+          '</div>' +
+          '<div style="margin-top:12px;"><span style="font-family:\'JetBrains Mono\',ui-monospace,monospace; font-size:21px; font-weight:700; color:#0B6B1F; background:#EAF8EC; border:2px solid #86D598; border-radius:9px; padding:6px 13px; white-space:nowrap; display:inline-block;">' + g.tok + g.suffix + '</span></div>' +
+        '</div>';
+      host.appendChild(card);
+    });
+  }
+
+  function reactiveRender() {
+    renderPerDollar();
+    renderSelfLogo();
+    renderBasket();
+    renderPresets();
+  }
+
+  // ---- Hero morph animation ----
+  function playHero(i) {
+    if (raf) cancelAnimationFrame(raf);
+    if (to) clearTimeout(to);
+    state.heroIdx = i;
+    var h = HERO[i];
+    $("heroLabel").textContent = h.label;
+    $("heroDollar").textContent = h.dollarStr;
+    var card = $("heroCard");
+    card.style.opacity = "1";
+    card.style.transform = "translateY(0)";
+    var target = tokensFor(h.dollars);
+    if (reduced) {
+      $("heroTok").textContent = abbr(target);
+      to = setTimeout(function () { fadeNext(i); }, 2600);
+      return;
+    }
+    var dur = 1300, start = performance.now();
+    var step = function (now) {
+      var t = Math.min(1, (now - start) / dur);
+      var e = 1 - Math.pow(1 - t, 3);
+      $("heroTok").textContent = abbr(target * e);
+      if (t < 1) { raf = requestAnimationFrame(step); }
+      else { to = setTimeout(function () { fadeNext(i); }, 1700); }
+    };
+    raf = requestAnimationFrame(step);
+  }
+  function fadeNext(i) {
+    var card = $("heroCard");
+    card.style.opacity = "0";
+    card.style.transform = "translateY(10px)";
+    state.heroVis = false;
+    to = setTimeout(function () { playHero((i + 1) % HERO.length); }, 450);
+  }
+
+  // ---- State changes ----
+  function selectPreset(p) {
+    state.preset = p.id;
+    state.rate = p.price;
+    reactiveRender();
+    playHero(state.heroIdx);
+  }
+  function selectCustom() {
+    state.preset = "Custom";
+    reactiveRender();
+    playHero(state.heroIdx);
+  }
+
+  // ---- Wire up ----
+  document.addEventListener("DOMContentLoaded", function () {
+    reduced = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+    var ci = $("customInput");
+    ci.addEventListener("input", function () {
+      state.custom = ci.value;
+      state.preset = "Custom";
+      reactiveRender();
+      playHero(state.heroIdx);
+    });
+    ci.addEventListener("click", function (e) { e.stopPropagation(); });
+    $("customRow").addEventListener("click", function () { selectCustom(); });
+
+    renderGallery();
+    reactiveRender();
+    playHero(0);
+  });
+})();
+</script>
+</body>
+</html>
