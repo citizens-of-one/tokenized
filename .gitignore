@@ -7,5 +7,8 @@ dist/
 .worktrees/
 *.zip
 
+# Vercel CLI project metadata + OIDC token (site/.vercel, site/.env*.local)
+.vercel
+
 # local browser-automation artifacts
 .playwright-mcp/
