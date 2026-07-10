@@ -1,8 +1,9 @@
 {
   "name": "tokenized",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "description": "Chrome extension that rewrites every dollar amount on the web into its AI-token equivalent.",
+  "author": "Cooperating Citizens of One Inc.",
   "license": "MIT",
   "type": "commonjs",
   "scripts": {
